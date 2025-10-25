@@ -94,6 +94,37 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 
 		var option:GameplayOption = new GameplayOption('Botplay', 'botplay', 'bool', false);
 		optionsArray.push(option);
+
+		// XT: New modifiers
+		var option:GameplayOption = new GameplayOption('No Miss Mode', 'nomiss', 'bool', false);
+		optionsArray.push(option);
+
+		var option:GameplayOption = new GameplayOption('Sudden Death', 'suddendeath', 'bool', false);
+		optionsArray.push(option);
+
+		var option:GameplayOption = new GameplayOption('Invisible Notes', 'invisiblenotes', 'bool', false);
+		optionsArray.push(option);
+
+		var option:GameplayOption = new GameplayOption('Mirror Mode', 'mirrormode', 'bool', false);
+		optionsArray.push(option);
+
+		var option:GameplayOption = new GameplayOption('Random Notes', 'randomnotes', 'bool', false);
+		optionsArray.push(option);
+
+		var option:GameplayOption = new GameplayOption('Drain Mode', 'drainmode', 'bool', false);
+		optionsArray.push(option);
+
+		var option:GameplayOption = new GameplayOption('Drain Rate', 'drainrate', 'float', 0.5);
+		option.scrollSpeed = 1.0;
+		option.minValue = 0.1;
+		option.maxValue = 5.0;
+		option.changeValue = 0.1;
+		option.displayFormat = '%v HP/s';
+		option.decimals = 1;
+		optionsArray.push(option);
+
+		var option:GameplayOption = new GameplayOption('Perfect Mode', 'perfectmode', 'bool', false);
+		optionsArray.push(option);
 	}
 
 	public function getOptionByName(name:String)

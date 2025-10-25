@@ -91,6 +91,13 @@ class StateLua {
 		LuaUtils.bindTimerFunctions(lua, state, state.callOnLuas);
 		LuaUtils.bindPresenceFunctions(lua);
 
+		// XT: New Lua functions
+		LuaUtils.bindGameplayFunctions(lua, getInstance);
+		LuaUtils.bindStageFunctions(lua, getInstance);
+		LuaUtils.bindCharacterFunctions(lua, getInstance);
+		LuaUtils.bindAdvancedCameraFunctions(lua, getInstance);
+		LuaUtils.bindUIFunctions(lua, getInstance);
+
 		/*addCallback("debugPrint", function(...text:Dynamic) {
 			luaTrace(text.toArray().join(""), true, false);
 		});*/
