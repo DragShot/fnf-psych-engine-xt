@@ -158,8 +158,9 @@ class GameOverSubstate extends MusicBeatSubstate
 		{
 			if (Std.isOfType(member, FlxText))
 			{
-				member.alpha = 0;
-				FlxTween.tween(member, {alpha: 1}, 0.5, {ease: FlxEase.quartOut, startDelay: 0.7});
+				var textMember:FlxText = cast member;
+				textMember.alpha = 0;
+				FlxTween.tween(textMember, {alpha: 1}, 0.5, {ease: FlxEase.quartOut, startDelay: 0.7});
 			}
 		}
 	}

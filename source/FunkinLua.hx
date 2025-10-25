@@ -232,11 +232,12 @@ class FunkinLua {
 		LuaUtils.bindPresenceFunctions(lua);
 
 		// XT: New Lua functions
-		LuaUtils.bindGameplayFunctions(lua, getInstance);
-		LuaUtils.bindStageFunctions(lua, getInstance);
-		LuaUtils.bindCharacterFunctions(lua, getInstance);
-		LuaUtils.bindAdvancedCameraFunctions(lua, getInstance);
-		LuaUtils.bindUIFunctions(lua, getInstance);
+		var getPlayState:Void->MusicBeatState = function():MusicBeatState { return PlayState.instance; };
+		LuaUtils.bindGameplayFunctions(lua, getPlayState);
+		LuaUtils.bindStageFunctions(lua, getPlayState);
+		LuaUtils.bindCharacterFunctions(lua, getPlayState);
+		LuaUtils.bindAdvancedCameraFunctions(lua, getPlayState);
+		LuaUtils.bindUIFunctions(lua, getPlayState);
 
 		this.bindLegacyFunctions();
 

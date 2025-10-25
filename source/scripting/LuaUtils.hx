@@ -1599,7 +1599,7 @@ process = nil
 				if (ps.camFollow != null) {
 					ps.camFollow.x = x;
 					ps.camFollow.y = y;
-					ps.isCameraOnForcedPos = true;
+					DynamicAccess.setField(ps, "isCameraOnForcedPos", true);
 				}
 			}
 		});
@@ -1607,7 +1607,7 @@ process = nil
 		Lua_helper.add_callback(lua, "resetCameraFollow", function() {
 			var state = getInstance();
 			if (Std.isOfType(state, PlayState)) {
-				cast(state, PlayState).isCameraOnForcedPos = false;
+				DynamicAccess.setField(cast(state, PlayState), "isCameraOnForcedPos", false);
 			}
 		});
 	}
@@ -1630,12 +1630,14 @@ process = nil
 			if (Std.isOfType(state, PlayState)) {
 				var ps = cast(state, PlayState);
 				ps.healthBar.visible = show;
-				ps.healthBarBG.visible = show;
+				var healthBarBG:FlxSprite = DynamicAccess.getField(ps, "healthBarBG");
+				if (healthBarBG != null) healthBarBG.visible = show;
 				ps.iconP1.visible = show;
 				ps.iconP2.visible = show;
 				ps.scoreTxt.visible = show;
 				ps.timeBar.visible = show;
-				ps.timeTxt.visible = show;
+				var timeTxt:FlxText = DynamicAccess.getField(ps, "timeTxt");
+				if (timeTxt != null) timeTxt.visible = show;
 			}
 		});
 
