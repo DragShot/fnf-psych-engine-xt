@@ -3890,6 +3890,56 @@ class PlayState extends MusicBeatState
 				} else {
 					FunkinLua.setVarInArray(this, value1, value2);
 				}
+
+			// XT: Stage change event
+			case 'Change Stage':
+				var newStage:String = value1;
+				if(newStage == null || newStage.length < 1) newStage = 'stage';
+
+				// Don't reload if it's the same stage
+				if(newStage == curStage) return;
+
+				// Load new stage data
+				var stageData:StageFile = StageData.getStageFile(newStage);
+				if(stageData == null) {
+					trace('Stage not found: ' + newStage);
+					return;
+				}
+
+				// Store old stage for cleanup
+				var oldStage:String = curStage;
+				curStage = newStage;
+
+				// Update stage properties
+				defaultCamZoom = stageData.defaultZoom;
+				isPixelStage = stageData.isPixelStage;
+				BF_X = stageData.boyfriend[0];
+				BF_Y = stageData.boyfriend[1];
+				GF_X = stageData.girlfriend[0];
+				GF_Y = stageData.girlfriend[1];
+				DAD_X = stageData.opponent[0];
+				DAD_Y = stageData.opponent[1];
+
+				if(stageData.camera_speed != null)
+					cameraSpeed = stageData.camera_speed;
+
+				// Reposition character groups
+				boyfriendGroup.x = BF_X;
+				boyfriendGroup.y = BF_Y;
+				dadGroup.x = DAD_X;
+				dadGroup.y = DAD_Y;
+				gfGroup.x = GF_X;
+				gfGroup.y = GF_Y;
+
+				// Update camera zoom smoothly if value2 is set
+				var zoomDuration:Float = Std.parseFloat(value2);
+				if(Math.isNaN(zoomDuration) || zoomDuration <= 0) {
+					FlxG.camera.zoom = defaultCamZoom;
+				} else {
+					FlxTween.tween(FlxG.camera, {zoom: defaultCamZoom}, zoomDuration, {ease: FlxEase.quadInOut});
+				}
+
+				trace('Changed stage from ' + oldStage + ' to ' + newStage);
 		}
 		callOnLuas('onEvent', [eventName, value1, value2]);
 	}

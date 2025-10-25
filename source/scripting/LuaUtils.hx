@@ -1369,6 +1369,305 @@ process = nil
 		});
 	}
 
+	// XT: New gameplay functions
+	public static function bindGameplayFunctions(lua:State, getInstance: () -> MusicBeatState) {
+		if (lua == null) return;
+
+		// Health functions
+		Lua_helper.add_callback(lua, "getHealth", function():Float {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				return cast(state, PlayState).health;
+			}
+			return 0;
+		});
+
+		Lua_helper.add_callback(lua, "setHealth", function(value:Float) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				cast(state, PlayState).health = value;
+			}
+		});
+
+		Lua_helper.add_callback(lua, "addHealth", function(value:Float) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				cast(state, PlayState).health += value;
+			}
+		});
+
+		// Score functions
+		Lua_helper.add_callback(lua, "getScore", function():Int {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				return cast(state, PlayState).songScore;
+			}
+			return 0;
+		});
+
+		Lua_helper.add_callback(lua, "setScore", function(value:Int) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				cast(state, PlayState).songScore = value;
+			}
+		});
+
+		Lua_helper.add_callback(lua, "addScore", function(value:Int) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				cast(state, PlayState).songScore += value;
+			}
+		});
+
+		// Misses and combo
+		Lua_helper.add_callback(lua, "getMisses", function():Int {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				return cast(state, PlayState).songMisses;
+			}
+			return 0;
+		});
+
+		Lua_helper.add_callback(lua, "setMisses", function(value:Int) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				cast(state, PlayState).songMisses = value;
+			}
+		});
+
+		Lua_helper.add_callback(lua, "getCombo", function():Int {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				return cast(state, PlayState).combo;
+			}
+			return 0;
+		});
+
+		Lua_helper.add_callback(lua, "setCombo", function(value:Int) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				cast(state, PlayState).combo = value;
+			}
+		});
+
+		// Trigger events
+		Lua_helper.add_callback(lua, "triggerEvent", function(eventName:String, value1:String = "", value2:String = "") {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				cast(state, PlayState).triggerEventNote(eventName, value1, value2);
+			}
+		});
+	}
+
+	// XT: Stage control functions
+	public static function bindStageFunctions(lua:State, getInstance: () -> MusicBeatState) {
+		if (lua == null) return;
+
+		Lua_helper.add_callback(lua, "changeStage", function(stageName:String, ?zoomDuration:Float = 0) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				cast(state, PlayState).triggerEventNote("Change Stage", stageName, Std.string(zoomDuration));
+			}
+		});
+
+		Lua_helper.add_callback(lua, "getStage", function():String {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				return PlayState.curStage;
+			}
+			return "";
+		});
+
+		Lua_helper.add_callback(lua, "setDefaultZoom", function(zoom:Float) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				cast(state, PlayState).defaultCamZoom = zoom;
+			}
+		});
+
+		Lua_helper.add_callback(lua, "getDefaultZoom", function():Float {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				return cast(state, PlayState).defaultCamZoom;
+			}
+			return 1.0;
+		});
+	}
+
+	// XT: Character control functions
+	public static function bindCharacterFunctions(lua:State, getInstance: () -> MusicBeatState) {
+		if (lua == null) return;
+
+		Lua_helper.add_callback(lua, "setCharacterX", function(character:String, x:Float) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				var ps = cast(state, PlayState);
+				switch(character.toLowerCase()) {
+					case 'bf' | 'boyfriend':
+						ps.boyfriend.x = x;
+					case 'dad' | 'opponent':
+						ps.dad.x = x;
+					case 'gf' | 'girlfriend':
+						if (ps.gf != null) ps.gf.x = x;
+				}
+			}
+		});
+
+		Lua_helper.add_callback(lua, "setCharacterY", function(character:String, y:Float) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				var ps = cast(state, PlayState);
+				switch(character.toLowerCase()) {
+					case 'bf' | 'boyfriend':
+						ps.boyfriend.y = y;
+					case 'dad' | 'opponent':
+						ps.dad.y = y;
+					case 'gf' | 'girlfriend':
+						if (ps.gf != null) ps.gf.y = y;
+				}
+			}
+		});
+
+		Lua_helper.add_callback(lua, "getCharacterX", function(character:String):Float {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				var ps = cast(state, PlayState);
+				switch(character.toLowerCase()) {
+					case 'bf' | 'boyfriend':
+						return ps.boyfriend.x;
+					case 'dad' | 'opponent':
+						return ps.dad.x;
+					case 'gf' | 'girlfriend':
+						if (ps.gf != null) return ps.gf.x;
+				}
+			}
+			return 0;
+		});
+
+		Lua_helper.add_callback(lua, "getCharacterY", function(character:String):Float {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				var ps = cast(state, PlayState);
+				switch(character.toLowerCase()) {
+					case 'bf' | 'boyfriend':
+						return ps.boyfriend.y;
+					case 'dad' | 'opponent':
+						return ps.dad.y;
+					case 'gf' | 'girlfriend':
+						if (ps.gf != null) return ps.gf.y;
+				}
+			}
+			return 0;
+		});
+
+		Lua_helper.add_callback(lua, "playCharacterAnim", function(character:String, anim:String, ?forced:Bool = false) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				var ps = cast(state, PlayState);
+				switch(character.toLowerCase()) {
+					case 'bf' | 'boyfriend':
+						ps.boyfriend.playAnim(anim, forced);
+					case 'dad' | 'opponent':
+						ps.dad.playAnim(anim, forced);
+					case 'gf' | 'girlfriend':
+						if (ps.gf != null) ps.gf.playAnim(anim, forced);
+				}
+			}
+		});
+	}
+
+	// XT: Advanced camera functions
+	public static function bindAdvancedCameraFunctions(lua:State, getInstance: () -> MusicBeatState) {
+		if (lua == null) return;
+
+		Lua_helper.add_callback(lua, "setCameraZoom", function(zoom:Float) {
+			FlxG.camera.zoom = zoom;
+		});
+
+		Lua_helper.add_callback(lua, "addCameraZoom", function(zoom:Float) {
+			FlxG.camera.zoom += zoom;
+		});
+
+		Lua_helper.add_callback(lua, "getCameraZoom", function():Float {
+			return FlxG.camera.zoom;
+		});
+
+		Lua_helper.add_callback(lua, "setCameraFollowPoint", function(x:Float, y:Float) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				var ps = cast(state, PlayState);
+				if (ps.camFollow != null) {
+					ps.camFollow.x = x;
+					ps.camFollow.y = y;
+					ps.isCameraOnForcedPos = true;
+				}
+			}
+		});
+
+		Lua_helper.add_callback(lua, "resetCameraFollow", function() {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				cast(state, PlayState).isCameraOnForcedPos = false;
+			}
+		});
+	}
+
+	// XT: UI manipulation functions
+	public static function bindUIFunctions(lua:State, getInstance: () -> MusicBeatState) {
+		if (lua == null) return;
+
+		Lua_helper.add_callback(lua, "setHealthBarColors", function(leftColor:String, rightColor:String) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				var ps = cast(state, PlayState);
+				ps.healthBar.createFilledBar(FlxColor.fromString(leftColor), FlxColor.fromString(rightColor));
+				ps.healthBar.updateBar();
+			}
+		});
+
+		Lua_helper.add_callback(lua, "showHUD", function(show:Bool) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				var ps = cast(state, PlayState);
+				ps.healthBar.visible = show;
+				ps.healthBarBG.visible = show;
+				ps.iconP1.visible = show;
+				ps.iconP2.visible = show;
+				ps.scoreTxt.visible = show;
+				ps.timeBar.visible = show;
+				ps.timeTxt.visible = show;
+			}
+		});
+
+		Lua_helper.add_callback(lua, "setIconScale", function(icon:String, scale:Float) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				var ps = cast(state, PlayState);
+				switch(icon.toLowerCase()) {
+					case 'bf' | 'boyfriend' | 'player' | 'p1':
+						ps.iconP1.scale.set(scale, scale);
+					case 'dad' | 'opponent' | 'p2':
+						ps.iconP2.scale.set(scale, scale);
+				}
+			}
+		});
+
+		Lua_helper.add_callback(lua, "setRatingPercent", function(percent:Float) {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				cast(state, PlayState).ratingPercent = percent;
+			}
+		});
+
+		Lua_helper.add_callback(lua, "getRatingPercent", function():Float {
+			var state = getInstance();
+			if (Std.isOfType(state, PlayState)) {
+				return cast(state, PlayState).ratingPercent;
+			}
+			return 0;
+		});
+	}
+
 	public static function getBool(lua:State, variable:String):Bool {
 		if (lua == null) return false;
 		Lua.getglobal(lua, variable);

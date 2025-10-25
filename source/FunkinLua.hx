@@ -230,6 +230,14 @@ class FunkinLua {
 		LuaUtils.bindFileAccessFunctions(lua, luaTrace); //XT: Lua - File access
 		LuaUtils.bindStringFunctions(lua);
 		LuaUtils.bindPresenceFunctions(lua);
+
+		// XT: New Lua functions
+		LuaUtils.bindGameplayFunctions(lua, getInstance);
+		LuaUtils.bindStageFunctions(lua, getInstance);
+		LuaUtils.bindCharacterFunctions(lua, getInstance);
+		LuaUtils.bindAdvancedCameraFunctions(lua, getInstance);
+		LuaUtils.bindUIFunctions(lua, getInstance);
+
 		this.bindLegacyFunctions();
 
 		Lua_helper.add_callback(lua, "loadSong", function(?name:String = null, ?difficultyNum:Int = -1) {
