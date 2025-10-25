@@ -204,6 +204,17 @@ class PlayState extends MusicBeatState
 	public var cpuControlled:Bool = false;
 	public var practiceMode:Bool = false;
 
+	// XT: New modifiers
+	public var noMissMode:Bool = false;
+	public var suddenDeathMode:Bool = false;
+	public var invisibleNotesMode:Bool = false;
+	public var mirrorMode:Bool = false;
+	public var randomNotesMode:Bool = false;
+	public var drainMode:Bool = false;
+	public var drainRate:Float = 0.5;
+	public var perfectMode:Bool = false;
+	private var randomNoteMap:Map<Int, Int> = new Map();
+
 	public var botplaySine:Float = 0;
 	public var botplayTxt:FlxText;
 
@@ -385,6 +396,28 @@ class PlayState extends MusicBeatState
 		instakillOnMiss = ClientPrefs.getGameplaySetting('instakill', false);
 		practiceMode = ClientPrefs.getGameplaySetting('practice', false);
 		cpuControlled = ClientPrefs.getGameplaySetting('botplay', false);
+
+		// XT: Load new modifiers
+		noMissMode = ClientPrefs.getGameplaySetting('nomiss', false);
+		suddenDeathMode = ClientPrefs.getGameplaySetting('suddendeath', false);
+		invisibleNotesMode = ClientPrefs.getGameplaySetting('invisiblenotes', false);
+		mirrorMode = ClientPrefs.getGameplaySetting('mirrormode', false);
+		randomNotesMode = ClientPrefs.getGameplaySetting('randomnotes', false);
+		drainMode = ClientPrefs.getGameplaySetting('drainmode', false);
+		drainRate = ClientPrefs.getGameplaySetting('drainrate', 0.5);
+		perfectMode = ClientPrefs.getGameplaySetting('perfectmode', false);
+
+		// XT: Setup random note mapping if random notes is enabled
+		if (randomNotesMode)
+		{
+			var lanes:Array<Int> = [0, 1, 2, 3];
+			for (i in 0...4)
+			{
+				var randomIndex:Int = FlxG.random.int(0, lanes.length - 1);
+				randomNoteMap.set(i, lanes[randomIndex]);
+				lanes.remove(lanes[randomIndex]);
+			}
+		}
 
 		// var gameCam:FlxCamera = FlxG.camera;
 		camGame = new FlxCamera();
@@ -2515,6 +2548,18 @@ class PlayState extends MusicBeatState
 				swagNote.noteType = songNotes[3];
 				if(!Std.isOfType(songNotes[3], String)) swagNote.noteType = editors.ChartingState.noteTypeList[songNotes[3]]; //Backward compatibility + compatibility with Week 7 charts
 
+				// XT: Apply mirror mode
+				if (mirrorMode && swagNote.mustPress)
+				{
+					swagNote.noteData = 3 - swagNote.noteData;
+				}
+
+				// XT: Apply random notes mode
+				if (randomNotesMode && swagNote.mustPress && randomNoteMap.exists(swagNote.noteData))
+				{
+					swagNote.noteData = randomNoteMap.get(swagNote.noteData);
+				}
+
 				swagNote.scrollFactor.set();
 
 				var susLength:Float = swagNote.sustainLength;
@@ -2532,6 +2577,19 @@ class PlayState extends MusicBeatState
 						sustainNote.mustPress = gottaHitNote;
 						sustainNote.gfNote = (section.gfSection && (songNotes[1]<4));
 						sustainNote.noteType = swagNote.noteType;
+
+						// XT: Apply mirror mode to sustain notes
+						if (mirrorMode && sustainNote.mustPress)
+						{
+							sustainNote.noteData = 3 - sustainNote.noteData;
+						}
+
+						// XT: Apply random notes mode to sustain notes
+						if (randomNotesMode && sustainNote.mustPress && randomNoteMap.exists(sustainNote.noteData))
+						{
+							sustainNote.noteData = randomNoteMap.get(sustainNote.noteData);
+						}
+
 						sustainNote.scrollFactor.set();
 						swagNote.tail.push(sustainNote);
 						sustainNote.parent = swagNote;
@@ -3225,6 +3283,17 @@ class PlayState extends MusicBeatState
 						if(daNote.copyAlpha)
 							daNote.alpha = strumAlpha;
 
+						// XT: Invisible notes modifier
+						if (invisibleNotesMode && daNote.mustPress)
+						{
+							var distanceToStrum:Float = Math.abs(daNote.strumTime - Conductor.songPosition);
+							var fadeDistance:Float = 800; // Start fading 800ms before hitting
+							if (distanceToStrum < fadeDistance)
+							{
+								daNote.alpha = Math.max(0, distanceToStrum / fadeDistance);
+							}
+						}
+
 						if(daNote.copyX)
 							daNote.x = strumX + Math.cos(angleDir) * daNote.distance;
 
@@ -3336,6 +3405,14 @@ class PlayState extends MusicBeatState
 		setOnLuas('cameraX', camFollowPos.x);
 		setOnLuas('cameraY', camFollowPos.y);
 		setOnLuas('botPlay', cpuControlled);
+
+		// XT: Drain mode - gradually decrease health
+		if (drainMode && startedCountdown && !endingSong && !cpuControlled)
+		{
+			health -= drainRate * elapsed;
+			if (health < 0) health = 0;
+		}
+
 		callOnLuas('onUpdatePost', [elapsed]);
 	}
 
@@ -4149,6 +4226,13 @@ class PlayState extends MusicBeatState
 		//tryna do MS based judgment due to popular demand
 		var daRating:Rating = Conductor.judgeNote(note, noteDiff / playbackRate);
 
+		// XT: Perfect mode - only "Sick" ratings count as hits
+		if (perfectMode && daRating.name != 'sick')
+		{
+			noteMiss(note);
+			return;
+		}
+
 		totalNotesHit += daRating.ratingMod;
 		note.ratingMod = daRating.ratingMod;
 		if(!note.ratingDisabled) daRating.increase();
@@ -4543,6 +4627,21 @@ class PlayState extends MusicBeatState
 		
 		if(instakillOnMiss)
 		{
+			vocals.volume = 0;
+			doDeathCheck(true);
+		}
+
+		// XT: No miss mode - restart on any miss
+		if (noMissMode && !practiceMode)
+		{
+			vocals.volume = 0;
+			doDeathCheck(true);
+		}
+
+		// XT: Sudden death mode - set health to 0 on miss
+		if (suddenDeathMode && !practiceMode)
+		{
+			health = 0;
 			vocals.volume = 0;
 			doDeathCheck(true);
 		}
